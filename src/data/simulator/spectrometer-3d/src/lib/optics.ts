@@ -36,6 +36,11 @@ export const wrap180 = (d: number) => {
 };
 export const wrap360 = (d: number) => ((d % 360) + 360) % 360;
 
+// Signed travel about the direct beam. Leave 25? for the two objective housings.
+export const TELESCOPE_LIMIT = 155;
+export const clampTelescope = (angle: number) =>
+  Math.max(-TELESCOPE_LIMIT, Math.min(TELESCOPE_LIMIT, angle));
+
 // ---------------------------------------------------------------------------
 // Prism geometry
 // ---------------------------------------------------------------------------
