@@ -5,10 +5,10 @@ import Eyepiece from './ui/Eyepiece';
 import Readings, { type Recorded } from './ui/Readings';
 import TopView from './ui/TopView';
 import { computeSim, findMinDeviationAngle, type SimState } from './lib/sim';
-import { SOURCES, wrap360 } from './lib/optics';
+import { SOURCES, clampTelescope, TELESCOPE_LIMIT, wrap180, wrap360 } from './lib/optics';
 
 const DEFAULT: SimState = {
-  telescope: 321,
+  telescope: -39,
   vernier: 0,
   table: 340,
   collFocus: 0.62,
@@ -69,8 +69,8 @@ export default function App() {
       if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA')) return;
       const step = e.shiftKey ? 1 : 1 / 60;
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft') setState((s) => ({ ...s, telescope: wrap360(s.telescope - step) }));
-      else if (k === 'arrowright') setState((s) => ({ ...s, telescope: wrap360(s.telescope + step) }));
+      if (k === 'arrowleft') setState((s) => ({ ...s, telescope: clampTelescope(s.telescope - step) }));
+      else if (k === 'arrowright') setState((s) => ({ ...s, telescope: clampTelescope(s.telescope + step) }));
       else if (k === 'a') setState((s) => ({ ...s, table: wrap360(s.table - step) }));
       else if (k === 'd') setState((s) => ({ ...s, table: wrap360(s.table + step) }));
       else if (k === 'p') setState((s) => ({ ...s, prismOn: !s.prismOn }));
@@ -82,7 +82,7 @@ export default function App() {
   }, []);
 
   const nudge = (key: 'telescope' | 'table') => (d: number) =>
-    setState((s) => ({ ...s, [key]: wrap360(s[key] + d) }));
+    setState((s) => ({ ...s, [key]: key === 'telescope' ? clampTelescope(s.telescope + d) : wrap360(s.table + d) }));
 
   const snapMinDev = () => {
     const best = findMinDeviationAngle(state);
@@ -91,7 +91,7 @@ export default function App() {
 
   const pointTelescope = () => {
     const g = sim.groups[Math.floor(sim.groups.length / 2)];
-    if (g.emergent !== null) set('telescope', wrap360(g.emergent));
+    if (g.emergent !== null) set('telescope', clampTelescope(wrap180(g.emergent)));
   };
 
   return (
@@ -129,7 +129,7 @@ export default function App() {
 
       {/* compact readout for narrow screens */}
       <div className="absolute bottom-3 left-4 z-10 flex gap-2 rounded-xl border border-white/10 bg-slate-900/85 px-3 py-2 font-mono text-[11px] text-cyan-200 backdrop-blur lg:hidden">
-        <span>T {state.telescope.toFixed(2)}°</span>
+        <span>T {wrap360(state.telescope).toFixed(2)}°</span>
         <span className="text-slate-500">|</span>
         <span>P {state.table.toFixed(2)}°</span>
         <span className="text-slate-500">|</span>
@@ -205,10 +205,10 @@ export default function App() {
           <Slider
             label="Rotate telescope"
             value={state.telescope}
-            min={0}
-            max={360}
+            min={-TELESCOPE_LIMIT}
+            max={TELESCOPE_LIMIT}
             step={0.05}
-            display={`${state.telescope.toFixed(2)}°`}
+            display={`${wrap360(state.telescope).toFixed(2)}°`}
             onChange={(v) => set('telescope', v)}
             hint="Or drag the telescope directly in the 3D view."
           />

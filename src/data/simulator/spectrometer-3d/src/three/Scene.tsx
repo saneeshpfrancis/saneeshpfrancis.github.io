@@ -13,7 +13,7 @@ import {
   MainScale,
 } from './Apparatus';
 import { PRISM_SIDE, type SimResult, type SimState } from '../lib/sim';
-import { prismPolygon, wavelengthToRGB, wrap360 } from '../lib/optics';
+import { prismPolygon, wavelengthToRGB, clampTelescope, wrap180, wrap360 } from '../lib/optics';
 
 type Setter = <K extends keyof SimState>(k: K, v: SimState[K]) => void;
 
@@ -201,8 +201,12 @@ function SceneContents({
       const cur = pointerAngle(ev, planeY);
       if (cur === null) return;
       const delta = cur - d.startAngle;
-      if (d.mode === 'telescope') set('telescope', wrap360(d.startValue + delta));
-      else set('table', wrap360(d.startValue + delta));
+      if (d.mode === 'telescope') {
+        // Wrap only the pointer delta so crossing the angle seam cannot bypass a stop.
+        d.startValue = clampTelescope(d.startValue + wrap180(delta));
+        d.startAngle = cur;
+        set('telescope', d.startValue);
+      } else set('table', wrap360(d.startValue + delta));
     };
     const up = () => {
       drag.current = null;
