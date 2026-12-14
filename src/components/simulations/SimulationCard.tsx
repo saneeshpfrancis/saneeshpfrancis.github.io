@@ -94,6 +94,8 @@ export function SimulationCard({ simulation, onLaunch }: SimulationCardProps) {
         <div className="relative flex flex-col items-center justify-center rounded-2xl border border-border/70 bg-background/50 p-6 shadow-inner">
           {simulation.id === "projectile_motion" ? (
             <ProjectileGraphicPreview />
+          ) : simulation.id === "prism_spectrometer" ? (
+            <SpectrometerGraphicPreview />
           ) : (
             <PendulumGraphicPreview />
           )}
@@ -103,11 +105,15 @@ export function SimulationCard({ simulation, onLaunch }: SimulationCardProps) {
               <Layers className="h-3 w-3 text-primary" />
               {simulation.id === "projectile_motion"
                 ? "RK4 · Euler · Cromer"
+                : simulation.id === "prism_spectrometer"
+                  ? "Prism Refraction"
                 : "RK4 & Verlet"}
             </span>
             <span className="font-mono">
               {simulation.id === "projectile_motion"
                 ? "Drag & Magnus Lift"
+                : simulation.id === "prism_spectrometer"
+                  ? "Minimum Deviation"
                 : "AGM Precision: 10⁻¹⁵"}
             </span>
           </div>
@@ -202,6 +208,131 @@ export function SimulationCard({ simulation, onLaunch }: SimulationCardProps) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** Animated SVG visualization of the prism spectrometer for the card preview */
+function SpectrometerGraphicPreview() {
+  return (
+    <div className="relative flex h-[220px] w-full max-w-[280px] items-center justify-center">
+      <svg
+        viewBox="0 0 280 220"
+        className="h-full w-full overflow-visible"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="spectrometer-prism" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#818cf8" stopOpacity="0.85" />
+          </linearGradient>
+          <filter id="spectrometer-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#22d3ee" floodOpacity="0.45" />
+          </filter>
+        </defs>
+
+        {/* Instrument base */}
+        <ellipse cx="140" cy="174" rx="98" ry="18" fill="var(--muted)" stroke="var(--border)" strokeWidth="2" />
+        <circle cx="140" cy="174" r="67" fill="none" stroke="var(--border)" strokeWidth="1.5" strokeDasharray="4 5" />
+        <circle cx="140" cy="174" r="54" fill="none" stroke="var(--primary)" strokeOpacity="0.25" strokeWidth="1" />
+
+        {/* Angular scale ticks */}
+        {Array.from({ length: 17 }, (_, i) => {
+          const angle = (i * 11.25 - 90) * (Math.PI / 180);
+          const x1 = 140 + Math.cos(angle) * 58;
+          const y1 = 174 + Math.sin(angle) * 58;
+          const x2 = 140 + Math.cos(angle) * (i % 4 === 0 ? 64 : 61);
+          const y2 = 174 + Math.sin(angle) * (i % 4 === 0 ? 64 : 61);
+          return (
+            <line
+              key={i}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke="var(--muted-foreground)"
+              strokeWidth={i % 4 === 0 ? 1.5 : 0.8}
+            />
+          );
+        })}
+
+        {/* Collimator */}
+        <g>
+          <rect x="30" y="139" width="50" height="18" rx="5" fill="var(--muted)" stroke="var(--border)" strokeWidth="2" />
+          <rect x="24" y="136" width="12" height="24" rx="3" fill="#94a3b8" />
+          <line x1="36" y1="148" x2="140" y2="148" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" opacity="0.9">
+            <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite" />
+          </line>
+          <line x1="36" y1="144" x2="140" y2="148" stroke="#38bdf8" strokeWidth="1" opacity="0.7" />
+          <line x1="36" y1="152" x2="140" y2="148" stroke="#fbbf24" strokeWidth="1" opacity="0.7" />
+        </g>
+
+        {/* Prism */}
+        <g filter="url(#spectrometer-glow)">
+          <polygon
+            points="140,112 112,164 168,164"
+            fill="url(#spectrometer-prism)"
+            stroke="#a5f3fc"
+            strokeWidth="2"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              values="-4 140 148; 4 140 148; -4 140 148"
+              dur="3.6s"
+              repeatCount="indefinite"
+            />
+          </polygon>
+          <line x1="140" y1="118" x2="140" y2="158" stroke="#e0f2fe" strokeWidth="1" strokeOpacity="0.7" />
+        </g>
+
+        {/* Telescope */}
+        <g>
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            values="-8 140 174; 8 140 174; -8 140 174"
+            dur="3.6s"
+            repeatCount="indefinite"
+            calcMode="spline"
+            keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
+          />
+          <line x1="140" y1="174" x2="226" y2="174" stroke="var(--border)" strokeWidth="5" />
+          <rect x="208" y="161" width="48" height="26" rx="7" fill="var(--muted)" stroke="var(--border)" strokeWidth="2" />
+          <rect x="246" y="165" width="18" height="18" rx="4" fill="#1e293b" stroke="#67e8f9" strokeWidth="2" />
+          <circle cx="255" cy="174" r="4" fill="#67e8f9" />
+        </g>
+
+        {/* Dispersed spectral rays */}
+        <g strokeLinecap="round">
+          <line x1="148" y1="148" x2="214" y2="143" stroke="#ef4444" strokeWidth="3" strokeOpacity="0.85">
+            <animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="1.8s" repeatCount="indefinite" />
+          </line>
+          <line x1="148" y1="148" x2="217" y2="150" stroke="#22c55e" strokeWidth="2.5" strokeOpacity="0.85">
+            <animate attributeName="stroke-opacity" values="1;0.45;1" dur="1.8s" repeatCount="indefinite" />
+          </line>
+          <line x1="148" y1="148" x2="214" y2="158" stroke="#60a5fa" strokeWidth="2.5" strokeOpacity="0.85">
+            <animate attributeName="stroke-opacity" values="0.55;1;0.55" dur="1.8s" repeatCount="indefinite" />
+          </line>
+        </g>
+
+        {/* Spectrum inside eyepiece */}
+        <rect x="253" y="168" width="8" height="12" rx="2" fill="#ef4444" />
+        <rect x="253" y="172" width="8" height="5" rx="1" fill="#22c55e" />
+        <rect x="253" y="176" width="8" height="4" rx="1" fill="#60a5fa" />
+
+        <text
+          x="140"
+          y="206"
+          textAnchor="middle"
+          fontSize="9"
+          fill="var(--muted-foreground)"
+          fontFamily="monospace"
+        >
+          Prism · Spectral Lines · Dm
+        </text>
+      </svg>
     </div>
   );
 }

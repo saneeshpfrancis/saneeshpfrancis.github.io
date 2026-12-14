@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm --prefix src/data/simulator/spectrometer-3d install && npm --prefix src/data/simulator/spectrometer-3d run build",
     "dev": "vite",
+    "prebuild": "npm --prefix src/data/simulator/spectrometer-3d install && npm --prefix src/data/simulator/spectrometer-3d run build",
     "build": "vite build",
     "preview": "vite preview"
   },
