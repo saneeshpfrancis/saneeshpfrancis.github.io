@@ -34,7 +34,9 @@ export function SimulationsPage({
   onNavigateHome,
   initialSimId,
 }: SimulationsPageProps) {
-  const [activeSimId, setActiveSimId] = useState<string | null>(initialSimId ?? null);
+  const [activeSimId, setActiveSimId] = useState<string | null>(
+    initialSimId ?? null,
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -96,7 +98,9 @@ export function SimulationsPage({
               <span>Back to Portfolio</span>
             </button>
 
-            <span className="hidden sm:inline text-xs text-muted-foreground">/</span>
+            <span className="hidden sm:inline text-xs text-muted-foreground">
+              /
+            </span>
 
             <div className="hidden sm:flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -126,10 +130,18 @@ export function SimulationsPage({
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label={
+                theme === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-card/60 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
@@ -156,20 +168,24 @@ export function SimulationsPage({
                 </div>
 
                 <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-                  Interactive <span className="text-gradient">Science Simulations</span>
+                  Interactive{" "}
+                  <span className="text-gradient">Science Simulations</span>
                 </h1>
 
                 <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
-                  Explore degree-level computational physics simulations, atmospheric aerodynamics, non-linear dynamics,
-                  and numerical integrator benchmarks. Designed with high mathematical precision,
-                  real-time vector visualizations, phase space analysis, and guided undergraduate laboratory exercises.
+                  Explore degree-level computational physics simulations,
+                  atmospheric aerodynamics, non-linear dynamics, and numerical
+                  integrator benchmarks. Designed with high mathematical
+                  precision, real-time vector visualizations, phase space
+                  analysis, and guided undergraduate laboratory exercises.
                 </p>
 
                 {/* Quick Highlights badges */}
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-1 text-xs font-medium text-foreground">
                     <Layers className="h-3.5 w-3.5 text-primary" />
-                    Symplectic Integrator Benchmarking (RK4, Verlet, Euler-Cromer)
+                    Symplectic Integrator Benchmarking (RK4, Verlet,
+                    Euler-Cromer)
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-1 text-xs font-medium text-foreground">
                     <Atom className="h-3.5 w-3.5 text-accent" />
@@ -269,7 +285,8 @@ export function SimulationsPage({
                     <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-primary font-semibold">
                       src/data/simulations.ts
                     </code>
-                    . The build system will automatically sync and deploy them to your virtual laboratory catalog.
+                    . The build system will automatically sync and deploy them
+                    to your virtual laboratory catalog.
                   </p>
                 </div>
               </div>
@@ -281,7 +298,8 @@ export function SimulationsPage({
       {/* Footer */}
       <footer className="border-t border-border/70 py-8 text-center text-xs text-muted-foreground">
         <p>
-          © {new Date().getFullYear()} {profile.name} · Physical Sciences Virtual Labs · Amrita Vishwa Vidyapeetham
+          © {new Date().getFullYear()} {profile.name} · Physical Sciences
+          Virtual Labs
         </p>
       </footer>
     </div>
