@@ -18,6 +18,39 @@ function Row({ k, v, tone }: { k: string; v: string; tone?: string }) {
   );
 }
 
+function ScaleWindow({ angle, label }: { angle: number; label: 'I' | 'II' }) {
+  const base = Math.floor(angle * 2);
+  return (
+    <svg viewBox="0 0 264 80" className="w-full rounded-lg" aria-label={`Magnified Vernier ${label} and main scale`}>
+      <rect width="264" height="80" fill="#d9c39e" />
+      <rect y="40" width="264" height="40" fill="#e2e8f0" />
+      <g fill="#19212b" textAnchor="middle" fontSize="12">
+        <text x="132" y="12" fontSize="10">VERNIER {label}</text>
+        {Array.from({ length: 31 }, (_, i) => {
+          const x = 233 - i * 7 * 29 / 30;
+          return (
+            <g key={i}>
+              <path d={`M${x} 40 V${i % 5 ? 31 : 26}`} stroke="currentColor" className="text-slate-900" />
+              {i % 10 === 0 && <text x={x} y="23">{i}</text>}
+            </g>
+          );
+        })}
+        {Array.from({ length: 41 }, (_, i) => {
+          const tick = base + i - 5;
+          const x = 233 - (tick - angle * 2) * 7;
+          return (
+            <g key={i}>
+              <path d={`M${x} 40 V${tick % 10 === 0 ? 62 : tick % 2 ? 50 : 56}`} stroke="#19212b" />
+              {tick % 10 === 0 && <text x={x} y="75">{wrap360(tick / 2)}</text>}
+            </g>
+          );
+        })}
+      </g>
+      <path d="M0 40 H264" stroke="#19212b" />
+    </svg>
+  );
+}
+
 export default function Readings({
   sim,
   state,
@@ -33,8 +66,8 @@ export default function Readings({
   onClear: () => void;
   showHints: boolean;
 }) {
-  const v1 = vernierReading(state.telescope);
-  const v2 = vernierReading(state.telescope + 180);
+  const angleI = state.telescope - state.vernier;
+  const angleII = angleI + 180;
   const nRel = state.nPrism / state.nMedium;
   const sinA = nRel * Math.sin((state.apex / 2) * (Math.PI / 180));
   const dmTheory = sinA <= 1 ? minDeviation(state.apex, nRel) : null;
@@ -61,9 +94,12 @@ export default function Readings({
       </div>
 
       <div className="space-y-1 rounded-lg bg-black/30 p-2">
-        <Row k="Vernier I" v={v1.text} tone="text-cyan-200" />
-        <Row k="Vernier II" v={v2.text} tone="text-cyan-200" />
+        <ScaleWindow label="I" angle={angleI} />
+        <Row k="Vernier I" v={vernierReading(angleI).text} tone="text-cyan-200" />
+        <ScaleWindow label="II" angle={angleII} />
+        <Row k="Vernier II" v={vernierReading(angleII).text} tone="text-cyan-200" />
         <Row k="Telescope" v={`${wrap360(state.telescope).toFixed(2)}°`} />
+        <Row k="Vernier table" v={wrap360(state.vernier).toFixed(2) + '°'} />
         <Row k="Prism table" v={`${wrap360(state.table).toFixed(2)}°`} />
       </div>
 

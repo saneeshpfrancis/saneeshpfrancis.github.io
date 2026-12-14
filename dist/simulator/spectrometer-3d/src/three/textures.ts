@@ -31,19 +31,19 @@ export function makeScaleTexture(outerUnits: number) {
     const deg = a * 0.5;
     const major = a % 20 === 0; // every 10 deg
     const mid = a % 10 === 0; // every 5 deg
-    const rOut = R(outerUnits * 0.985);
-    const rIn = major ? R(outerUnits * 0.9) : mid ? R(outerUnits * 0.925) : R(outerUnits * 0.95);
+    const rOut = R(outerUnits * (major ? 0.91 : mid ? 0.885 : a % 2 ? 0.845 : 0.865));
+    const rIn = R(8);
     ctx.save();
-    ctx.rotate(deg * (Math.PI / 180));
+    ctx.rotate(Math.PI / 2 - deg * (Math.PI / 180));
     ctx.lineWidth = major ? 5 : mid ? 3.5 : 2;
     ctx.beginPath();
     ctx.moveTo(rOut, 0);
     ctx.lineTo(rIn, 0);
     ctx.stroke();
     if (major) {
-      ctx.translate(R(outerUnits * 0.855), 0);
+      ctx.translate(R(outerUnits * 0.95), 0);
       ctx.rotate(Math.PI / 2);
-      ctx.font = 'bold 42px Helvetica, Arial, sans-serif';
+      ctx.font = 'bold 35px Helvetica, Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(deg), 0, 0);
@@ -78,36 +78,41 @@ export function makeScaleTexture(outerUnits: number) {
 
 /** Small vernier scale plate (30 divisions) */
 export function makeVernierTexture(label: string) {
-  const W = 512;
-  const H = 256;
+  // Crop the ring's planar UVs to x = 5..9, y = -1..3 in local units.
   const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
+  c.width = c.height = 512;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#c9ced3';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#e8ecef';
-  ctx.fillRect(12, 12, W - 24, H - 24);
-  ctx.strokeStyle = '#20242a';
-  ctx.fillStyle = '#20242a';
-  for (let i = 0; i <= 30; i++) {
-    const x = 40 + (i * (W - 80)) / 30;
-    const major = i % 10 === 0;
-    ctx.lineWidth = major ? 4 : 2;
-    ctx.beginPath();
-    ctx.moveTo(x, 150);
-    ctx.lineTo(x, major ? 92 : 116);
-    ctx.stroke();
-    if (major) {
-      ctx.font = 'bold 30px Helvetica, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(i), x, 78);
-    }
-  }
-  ctx.font = 'bold 30px Helvetica, Arial, sans-serif';
+  ctx.fillStyle = '#d9c39e';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.setTransform(128, 0, 0, 128, -640, 384);
+  ctx.fillStyle = ctx.strokeStyle = '#20242a';
   ctx.textAlign = 'center';
-  ctx.fillText(label, W / 2, 205);
+  ctx.textBaseline = 'middle';
+  // Thirty vernier intervals span 29 half-degree main intervals.
+  for (let i = 0; i <= 30; i++) {
+    ctx.save();
+    ctx.rotate(-i * (29 / 60) * Math.PI / 180);
+    ctx.lineWidth = i % 5 === 0 ? 0.022 : 0.012;
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.lineTo(i % 5 === 0 ? 7.5 : 7.68, 0);
+    ctx.stroke();
+    if (i % 10 === 0) {
+      ctx.translate(7.28, 0);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = 'bold 0.25px Arial';
+      ctx.fillText(String(i), 0, 0);
+    }
+    ctx.restore();
+  }
+  ctx.rotate(-7.25 * Math.PI / 180);
+  ctx.translate(6.65, 0);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 0.26px Arial';
+  ctx.fillText(label, 0, 0);
   const tex = new THREE.CanvasTexture(c);
+  tex.repeat.set(4, 4);
+  tex.offset.set(-3.25, -1.75);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   return tex;

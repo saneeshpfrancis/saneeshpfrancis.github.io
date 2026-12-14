@@ -281,10 +281,9 @@ export const indexFromMinDev = (A: number, Dm: number) =>
 
 /** Vernier readout: 30 vernier divisions, main scale in half degrees. */
 export function vernierReading(angleDeg: number) {
-  const a = wrap360(angleDeg);
-  const msd = Math.floor(a / 0.5) * 0.5;
-  const frac = a - msd; // 0 .. 0.5 deg
-  const vsd = Math.min(29, Math.round(frac / (1 / 60)));
+  const minutes = Math.round(wrap360(angleDeg) * 60) % (360 * 60);
+  const msd = Math.floor(minutes / 30) / 2;
+  const vsd = minutes % 30;
   const total = msd + vsd / 60;
   return {
     msd,

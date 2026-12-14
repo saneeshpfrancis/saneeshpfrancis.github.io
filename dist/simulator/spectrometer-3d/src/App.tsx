@@ -9,6 +9,7 @@ import { SOURCES, wrap360 } from './lib/optics';
 
 const DEFAULT: SimState = {
   telescope: 321,
+  vernier: 0,
   table: 340,
   collFocus: 0.62,
   teleFocus: 0.68,
@@ -43,6 +44,17 @@ export default function App() {
   const [rec, setRec] = useState<Recorded>({ direct: null, minDev: null });
   const [showHints, setShowHints] = useState(true);
   const [guideOpen, setGuideOpen] = useState(false);
+
+  const rotateVernier = (value: number, relative = false) => {
+    setState((s) => {
+      const delta = relative ? value : value - s.vernier;
+      return {
+        ...s,
+        vernier: relative ? wrap360(s.vernier + delta) : value,
+        table: wrap360(s.table + delta),
+      };
+    });
+  };
 
   const set = useCallback(<K extends keyof SimState>(k: K, v: SimState[K]) => {
     setState((s) => ({ ...s, [k]: v }));
@@ -106,7 +118,7 @@ export default function App() {
           state={state}
           rec={rec}
           showHints={showHints}
-          onRecord={(k) => setRec((r) => ({ ...r, [k]: state.telescope }))}
+          onRecord={(k) => setRec((r) => ({ ...r, [k]: wrap360(state.telescope - state.vernier) }))}
           onClear={() => setRec({ direct: null, minDev: null })}
         />
         <div className="flex justify-center rounded-2xl border border-white/10 bg-slate-900/80 p-3 shadow-2xl backdrop-blur-md">
@@ -215,6 +227,20 @@ export default function App() {
           </Btn>
         </Section>
 
+        <Section title="Vernier table" icon="◎">
+          <Slider
+            label="Rotate vernier table"
+            value={state.vernier}
+            min={0}
+            max={360}
+            step={0.05}
+            display={state.vernier.toFixed(2) + '°'}
+            onChange={(v) => rotateVernier(v)}
+            hint="Also turns the prism table. Keep the vernier fixed between readings."
+          />
+          <FineRow label="Fine adjustment" onNudge={(d) => rotateVernier(d, true)} />
+        </Section>
+
         <Section title="Prism table" icon="🔺">
           <Slider
             label="Rotate prism table"
@@ -224,7 +250,7 @@ export default function App() {
             step={0.05}
             display={`${state.table.toFixed(2)}°`}
             onChange={(v) => set('table', v)}
-            hint="Drag the prism/table in the 3D view to rotate it."
+            hint="Turns the prism independently. You can also drag it in the 3D view."
           />
           <FineRow label="Fine adjustment (tangent screw)" onNudge={nudge('table')} />
           <Btn onClick={snapMinDev}>⤓ Set table to minimum-deviation position</Btn>

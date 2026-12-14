@@ -14,6 +14,7 @@ import {
 
 export type SimState = {
   telescope: number; // deg, position of telescope on the graduated circle
+  vernier: number; // deg, carries the prism table
   table: number; // deg, prism-table rotation
   collFocus: number; // 0..1
   teleFocus: number; // 0..1

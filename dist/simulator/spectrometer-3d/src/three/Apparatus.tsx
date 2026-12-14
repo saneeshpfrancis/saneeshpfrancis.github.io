@@ -128,7 +128,7 @@ function BaseCasting() {
   );
 }
 
-function MainScale() {
+export function MainScale() {
   const tex = useMemo(() => makeScaleTexture(SCALE_R), []);
   return (
     <group>
@@ -385,20 +385,11 @@ export function VernierArm() {
   const tex2 = useMemo(() => makeVernierTexture('Vernier II'), []);
   return (
     <group>
-      {[
-        { t: tex1, s: 1 },
-        { t: tex2, s: -1 },
-      ].map(({ t, s }, i) => (
-        <group key={i} rotation={[0, i === 0 ? 0 : Math.PI, 0]}>
-          <mesh position={[8.1, -0.16, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <boxGeometry args={[4.0, 2.4, 0.28]} />
-            <meshStandardMaterial color="#c2c8cd" metalness={1} roughness={0.32} />
-          </mesh>
-          <mesh position={[8.1, -0.0, 0]} rotation={[-Math.PI / 2, 0, s > 0 ? 0 : 0]}>
-            <planeGeometry args={[3.3, 1.7]} />
-            <meshStandardMaterial map={t} metalness={0.4} roughness={0.5} />
-          </mesh>
-        </group>
+      {[tex1, tex2].map((map, i) => (
+        <mesh key={i} position={[0, -0.28, 0]} rotation={[-Math.PI / 2, 0, i * Math.PI - Math.PI / 2]}>
+          <ringGeometry args={[6, 8, 80, 1, -2 * Math.PI / 180, 18.5 * Math.PI / 180]} />
+          <meshBasicMaterial map={map} />
+        </mesh>
       ))}
       {/* the arm ring itself */}
       <mesh position={[0, -0.62, 0]}>
@@ -410,10 +401,5 @@ export function VernierArm() {
 }
 
 export function Bench() {
-  return (
-    <>
-      <BaseCasting />
-      <MainScale />
-    </>
-  );
+  return <BaseCasting />;
 }

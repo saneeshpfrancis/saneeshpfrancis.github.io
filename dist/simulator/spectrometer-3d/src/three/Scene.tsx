@@ -10,6 +10,7 @@ import {
   TABLE_TOP,
   Telescope,
   VernierArm,
+  MainScale,
 } from './Apparatus';
 import { PRISM_SIDE, type SimResult, type SimState } from '../lib/sim';
 import { prismPolygon, wavelengthToRGB, wrap360 } from '../lib/optics';
@@ -231,14 +232,18 @@ function SceneContents({
       <ContactShadows position={[0, -8.3, 0]} opacity={0.55} scale={70} blur={2.4} far={14} />
 
       <Bench />
+      <group rotation={[0, -state.vernier * Math.PI / 180, 0]}>
+        <VernierArm />
+      </group>
 
-      {/* telescope arm (rotates on the graduated circle) */}
+      <group rotation={[0, -state.telescope * Math.PI / 180, 0]}>
+        <MainScale />
+      </group>
       <group
         rotation={[0, -state.telescope * (Math.PI / 180), 0]}
         onPointerOver={() => setHover('telescope')}
         onPointerOut={() => setHover(null)}
       >
-        <VernierArm />
         <Telescope focus={state.teleFocus} highlight={hover === 'telescope'} onGrab={begin('telescope')} />
       </group>
 
