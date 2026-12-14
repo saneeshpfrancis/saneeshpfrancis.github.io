@@ -20,9 +20,24 @@ function syncSimulators(): Plugin {
     const distDest = path.resolve(__dirname, "dist/simulator");
 
     if (fs.existsSync(src)) {
-      fs.cpSync(src, pubDest, { recursive: true, force: true });
-      if (fs.existsSync(path.resolve(__dirname, "dist"))) {
-        fs.cpSync(src, distDest, { recursive: true, force: true });
+      const destinations = [pubDest];
+      if (fs.existsSync(path.resolve(__dirname, "dist"))) destinations.push(distDest);
+
+      for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+
+        const simulatorDir = path.resolve(src, entry.name);
+        const bundleDir = path.resolve(simulatorDir, "dist");
+        const sourceDir =
+          fs.existsSync(path.resolve(simulatorDir, "package.json")) &&
+          fs.existsSync(path.resolve(bundleDir, "index.html"))
+            ? bundleDir
+            : simulatorDir;
+
+        for (const destination of destinations) {
+          const targetDir = path.resolve(destination, entry.name);
+          fs.cpSync(sourceDir, targetDir, { recursive: true, force: true });
+        }
       }
     }
   };

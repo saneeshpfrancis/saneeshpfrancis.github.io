@@ -250,6 +250,111 @@ export const simulations: SimulationItem[] = [
       },
     ],
   },
+  {
+    id: "prism_spectrometer",
+    title: "Prism Spectrometer - 3D Virtual Lab",
+    subtitle: "Optics · Spectroscopy · Refractive Index · Minimum Deviation",
+    category: "Modern Physics",
+    level: "Undergraduate",
+    status: "Interactive",
+    folder: "spectrometer-3d",
+    entryFile: "index.html",
+    description:
+      "An interactive 3D prism spectrometer laboratory for studying spectral lines, optical refraction, dispersion, and the determination of refractive index by the angle of minimum deviation. The virtual instrument supports adjustable prism and telescope positions, collimator and eyepiece focusing, multiple light sources, prism materials, and surrounding media.",
+    highlights: [
+      "3D adjustable spectrometer with telescope, prism table, and collimator controls",
+      "Sodium, mercury, hydrogen, and white-light sources",
+      "Direct-ray and minimum-deviation reading workflow",
+      "Automatic refractive-index calculation from A and Dm",
+      "Vernier circle readings and refractive-index error display",
+      "Top view, eyepiece view, ray paths, and prism dispersion visualization",
+    ],
+    features: [
+      "Keyboard and fine-screw controls for telescope and prism-table adjustment",
+      "Adjustable slit width, collimator focus, and telescope focus",
+      "Choice of prism apex angle, refractive index, dispersion, and surrounding medium",
+      "Crown, flint, dense-flint, quartz, air, water, glycerine, and benzene presets",
+      "Minimum-deviation snap-to-position and spectral line pointing",
+      "Lamp, ray, and beam-cone display controls",
+    ],
+    tags: [
+      "Optics",
+      "Prism Spectrometer",
+      "Spectroscopy",
+      "Refraction",
+      "Dispersion",
+      "Refractive Index",
+      "Minimum Deviation",
+      "Virtual Labs",
+    ],
+    exercises: [
+      {
+        id: 1,
+        title: "Direct-Ray Alignment",
+        objective:
+          "Identify the undeviated direct-ray position and use it as the reference reading for the spectrometer.",
+        procedure:
+          "Remove or bypass the prism, switch on the lamp, adjust the slit and collimator focus, and align the telescope cross-wire with the direct image. Record this telescope reading as the direct-ray position.",
+      },
+      {
+        id: 2,
+        title: "Prism Alignment and Dispersion",
+        objective:
+          "Observe refraction and wavelength-dependent deviation of spectral lines through the prism.",
+        procedure:
+          "Place the prism on the table and select the mercury or hydrogen source. Rotate the prism table and telescope until the spectral lines are visible, then compare the angular positions of lines at different wavelengths.",
+      },
+      {
+        id: 3,
+        title: "Measurement of the Angle of Minimum Deviation",
+        objective:
+          "Locate the prism-table orientation at which the refracted spectral line has its minimum angular deviation.",
+        procedure:
+          "Choose a clearly identifiable spectral line. Rotate the prism table while following the line with the telescope; as the prism passes the minimum-deviation position, the line reverses its apparent motion. Fine-adjust the table and record the telescope reading.",
+      },
+      {
+        id: 4,
+        title: "Determination of Refractive Index",
+        objective:
+          "Calculate the prism refractive index from the measured minimum deviation and the prism apex angle.",
+        procedure:
+          "Record the direct-ray reading and minimum-deviation reading, calculate Dm as their angular difference, and use n = sin((A + Dm)/2) / sin(A/2). Compare the measured value with the selected prism value.",
+      },
+      {
+        id: 5,
+        title: "Effect of Prism Material and Surrounding Medium",
+        objective:
+          "Investigate how refractive-index contrast and dispersion determine deviation and spectral separation.",
+        procedure:
+          "Compare crown and flint prism presets at equal apex angles, then vary the surrounding medium between air, water, glycerine, and benzene. Measure the theoretical and observed minimum deviations and explain changes in refractive-index contrast.",
+      },
+    ],
+    featured: true,
+    theory: {
+      title: "Prism Refraction and Minimum Deviation",
+      equation: "n = sin((A + Dm)/2) / sin(A/2)",
+      notes:
+        "A is the refracting angle of the prism and Dm is the angle of minimum deviation. For a dispersive prism, the refractive index varies with wavelength; shorter wavelengths generally undergo greater deviation.",
+    },
+    guidanceTips: [
+      {
+        title: "Record the Direct Ray",
+        desc: "Align the telescope without the prism and use Record direct ray as the angular reference.",
+      },
+      {
+        title: "Find Minimum Deviation",
+        desc: "Follow a spectral line while rotating the prism table and stop at the point where its motion reverses.",
+      },
+      {
+        title: "Check the Formula",
+        desc: "Use the apex angle A and measured minimum deviation Dm to calculate the refractive index.",
+      },
+      {
+        title: "Compare Spectral Sources",
+        desc: "Switch among sodium, mercury, hydrogen, and white-light sources to compare line spectra and dispersion.",
+      },
+    ],
+  },
 ];
 
 export const simulationCategories = [
@@ -257,6 +362,7 @@ export const simulationCategories = [
   "Classical Mechanics",
   "Oscillations & Waves",
   "Electromagnetism",
+  "Modern Physics",
   "Computational Physics",
 ] as const;
 
