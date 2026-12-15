@@ -1,3 +1,4 @@
+import { Turnstile } from "@marsidev/react-turnstile";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Mail, MapPin, MessageSquare, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -11,12 +12,14 @@ const inputClass =
 export function Contact() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!captchaToken) return;
     const subject = encodeURIComponent(form.subject || `Portfolio enquiry from ${form.name}`);
     const body = encodeURIComponent(`Hi Saneesh,\n\n${form.message}\n\n— ${form.name}\n${form.email}`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
@@ -143,13 +146,23 @@ export function Contact() {
                 </div>
               </div>
 
+              <Turnstile
+                className="relative mt-5"
+                siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+                onSuccess={(token) => setCaptchaToken(token)}
+                onExpire={() => setCaptchaToken(null)}
+                onError={() => setCaptchaToken(null)}
+                options={{ theme: "dark", size: "flexible" }}
+              />
+
               <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-xs text-muted-foreground">
                   Submitting opens your email client with the message pre-filled.
                 </p>
                 <button
                   type="submit"
-                  className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30"
+                  disabled={!captchaToken}
+                  className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-xl enabled:hover:shadow-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Send message
                   <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
