@@ -7,6 +7,7 @@ import {
   Bench,
   Collimator,
   PrismTable,
+  PRISM_HEIGHT,
   TABLE_TOP,
   Telescope,
   VernierArm,
@@ -41,7 +42,7 @@ function Prism({
     shape.lineTo(p[1][0], -p[1][1]);
     shape.lineTo(p[2][0], -p[2][1]);
     shape.closePath();
-    const g = new THREE.ExtrudeGeometry(shape, { depth: 3.6, bevelEnabled: false });
+    const g = new THREE.ExtrudeGeometry(shape, { depth: PRISM_HEIGHT, bevelEnabled: false });
     g.rotateX(-Math.PI / 2);
     return g;
   }, [apex]);
@@ -49,7 +50,7 @@ function Prism({
   return (
     <group
       rotation={[0, -angle * (Math.PI / 180), 0]}
-      position={[0, TABLE_TOP + 0.05, 0]}
+      position={[0, TABLE_TOP, 0]}
       onPointerDown={onGrab}
       onPointerOver={() => (document.body.style.cursor = 'grab')}
       onPointerOut={() => (document.body.style.cursor = 'auto')}
@@ -85,6 +86,10 @@ function Rays({ sim, lampOn }: { sim: SimResult; lampOn: boolean }) {
   if (!lampOn) return null;
   return (
     <group>
+      {sim.reflections.map(({ face, path }) => (
+        <Line key={face} points={path.map(([x, z]) => new THREE.Vector3(x, AXIS_Y, z))}
+          color="#ff5454" lineWidth={2.2} toneMapped={false} />
+      ))}
       {sim.groups.map((g, gi) => {
         const [r, gr, b] = wavelengthToRGB(g.nm);
         const col = new THREE.Color(r, gr, b);
