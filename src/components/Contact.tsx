@@ -27,48 +27,53 @@ export function Contact() {
     setForm((f) => ({ ...f, [key]: e.target.value }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!captchaToken || sending) return;
+    if (!projectUrl || !apiKey || !captchaToken || sending) return;
+    const website = new FormData(e.currentTarget).get("website");
+    if (website) return;
     setSent(false);
     setError("");
-    if (projectUrl && apiKey) {
-      const enquiry = {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        subject: form.subject.trim(),
-        message: form.message.trim(),
-      };
-      if (Object.values(enquiry).some(value => !value)) {
-        setError("Please complete all four fields.");
-        return;
-      }
-      setSending(true);
-      try {
-        const response = await fetch(`${projectUrl}/rest/v1/contact_queries`, {
-          method: "POST",
-          headers: {
-            apikey: apiKey,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal",
-          },
-          body: JSON.stringify(enquiry),
-        });
-        if (response.status !== 201) throw new Error("Insert not confirmed");
-        setSent(true);
-        setForm({ name: "", email: "", subject: "", message: "" });
-      } catch {
-        setError("I couldn’t confirm receipt. Please try again or contact me by email.");
-      } finally {
-        setSending(false);
-        setCaptchaToken(null);
-        setChallenge(value => value + 1);
-      }
+    const enquiry = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    };
+    if (Object.values(enquiry).some(value => !value)) {
+      setError("Please complete all four fields.");
       return;
     }
-    const subject = encodeURIComponent(form.subject || `Portfolio enquiry from ${form.name}`);
-    const body = encodeURIComponent(`Hi Saneesh,\n\n${form.message}\n\n— ${form.name}\n${form.email}`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    setSending(true);
+    try {
+      const response = await fetch(`${projectUrl}/functions/v1/submit-contact`, {
+        method: "POST",
+        headers: {
+          apikey: apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ...enquiry, website, captchaToken }),
+      });
+      if (response.status === 429) {
+        setError("Too many submissions. Please wait 15 minutes before trying again.");
+        return;
+      }
+      if (response.status === 400) {
+        setError("Check your details and complete verification again.");
+        return;
+      }
+      if (response.status !== 201 || (await response.json()).success !== true) {
+        throw new Error("Insert not confirmed");
+      }
+      setSent(true);
+      setForm({ name: "", email: "", subject: "", message: "" });
+    } catch {
+      setError("I couldn’t confirm receipt. Please try again or contact me by email.");
+    } finally {
+      setSending(false);
+      setCaptchaToken(null);
+      setChallenge(value => value + 1);
+    }
   };
 
   return (
@@ -173,7 +178,7 @@ export function Contact() {
                   <input
                     id="subject"
                     maxLength={255}
-                    required={databaseEnabled}
+                    required
                     readOnly={sending}
                     value={form.subject}
                     onChange={update("subject")}
@@ -199,25 +204,29 @@ export function Contact() {
                 </div>
               </div>
 
-              <Turnstile
+              <div style={{ display: "none" }}>
+                <input type="text" name="website" autoComplete="off" tabIndex={-1} />
+              </div>
+
+              {databaseEnabled && <Turnstile
                 key={challenge}
                 className="relative mt-5"
                 siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
                 onSuccess={(token) => setCaptchaToken(token)}
                 onExpire={() => setCaptchaToken(null)}
                 onError={() => setCaptchaToken(null)}
-                options={{ theme: "dark", size: "flexible" }}
-              />
+                options={{ theme: "dark", size: "flexible", action: "contact" }}
+              />}
 
               <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-xs text-muted-foreground">
                   {databaseEnabled
                     ? "Your message will be sent directly to me. I’ll get back to you as soon as possible."
-                    : "Submitting opens your email client with the message pre-filled."}
+                    : "The contact form is temporarily unavailable. Please use the email address listed here."}
                 </p>
                 <button
                   type="submit"
-                  disabled={!captchaToken || sending}
+                  disabled={!databaseEnabled || !captchaToken || sending}
                   className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-xl enabled:hover:shadow-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {sending ? "Sending…" : "Send message"}

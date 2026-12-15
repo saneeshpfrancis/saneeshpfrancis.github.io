@@ -46,6 +46,15 @@ jobs:
             development/package-lock.json
 
       # Step 4: Build production website
+      - name: Load public contact settings for both builds
+        if: ${{ vars.VITE_SUPABASE_URL && vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        env:
+          PROJECT_URL: ${{ vars.VITE_SUPABASE_URL }}
+          PUBLIC_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          echo "VITE_SUPABASE_URL=$PROJECT_URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$PUBLIC_KEY" >> "$GITHUB_ENV"
+
       - name: Install production dependencies
         working-directory: production
         run: npm ci
