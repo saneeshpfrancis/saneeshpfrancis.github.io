@@ -4,6 +4,9 @@ import {
   DEG,
   RAD,
   angleOf,
+  add,
+  mul,
+  faceReflections,
   indexAt,
   prismPolygon,
   rot,
@@ -46,6 +49,8 @@ export type RayGroup = {
 };
 
 export type SimResult = {
+  reflections: { face: number; angle: number; path: Vec2[] }[];
+  separation: number | null;
   groups: RayGroup[];
   poly: Vec2[] | null;
   /** deviation of the reference (mid) line, deg (positive number) */
@@ -86,6 +91,18 @@ function clipToCircle(pts: Vec2[], R: number): Vec2[] {
 
 export function computeSim(s: SimState): SimResult {
   const poly = s.prismOn ? prismPolygon(s.apex, PRISM_SIDE, s.table) : null;
+  const reflections = poly && s.lampOn && s.nPrism !== s.nMedium
+    ? faceReflections(poly, BEAM_HALF).map(({ face, angle, point, dir }) => ({
+        face, angle,
+        path: clipToCircle([[-BEAM_START, point[1]], point, add(point, mul(dir, 70))], CLIP_R),
+      }))
+    : [];
+  const separation = reflections.length === 2
+    ? Math.abs(wrap180(reflections[0].angle - reflections[1].angle))
+    : null;
+  // At the vertex there is no unique surface normal for the central ray.
+  // Show only the two face reflections in the aligned measurement position.
+  const atApex = poly !== null && Math.abs(wrap180(s.table - 90)) < 1e-7;
   const lines = SOURCES[s.source].lines;
   const div = (1 - s.collFocus) * 3.2; // beam divergence when badly focused
 
@@ -96,6 +113,7 @@ export function computeSim(s: SimState): SimResult {
     let emergent: number | null = null;
     let ok = false;
     let tir = false;
+    if (atApex) return { nm: l.nm, n, intensity: l.intensity, paths, emergent, ok, tir };
     offsets.forEach((off, idx) => {
       const origin: Vec2 = [-BEAM_START, off];
       const dir = rot(IN_DIR, (off / BEAM_HALF) * div);
@@ -116,17 +134,19 @@ export function computeSim(s: SimState): SimResult {
 
   // angle of incidence on the first face for the reference ray
   let incidence: number | null = null;
-  if (poly) {
+  if (poly && !atApex) {
     const r = traceRay([-BEAM_START, 0], IN_DIR, poly, mid.n, s.nMedium, 55);
     if (r.entered) incidence = r.i1;
   }
 
   return {
+    reflections,
+    separation,
     groups,
     poly,
     deviation,
     incidence,
-    tirAll: groups.every((g) => !g.ok || g.tir),
+    tirAll: !atApex && groups.every((g) => !g.ok || g.tir),
     refNm: mid.nm,
   };
 }
@@ -155,14 +175,17 @@ export const telescopeAngleFor = (emergentDeg: number) => emergentDeg;
 
 /** spectral line positions inside the eyepiece field, -1 .. 1 */
 export function eyepieceLines(sim: SimResult, telescope: number) {
-  return sim.groups
+  const reflected = sim.reflections.map(({ angle, face }) => ({
+    face, x: wrap180(angle - telescope) / (FOV / 2),
+  }));
+  const transmitted = sim.groups
     .filter((g) => g.ok && g.emergent !== null)
     .map((g) => ({
       nm: g.nm,
       intensity: g.intensity,
       x: wrap180(g.emergent! - telescope) / (FOV / 2),
-    }))
-    .filter((l) => Math.abs(l.x) < 1.6);
+    }));
+  return [...reflected, ...transmitted].filter((l) => Math.abs(l.x) < 1.6);
 }
 
 export const toRad = (d: number) => d * DEG;

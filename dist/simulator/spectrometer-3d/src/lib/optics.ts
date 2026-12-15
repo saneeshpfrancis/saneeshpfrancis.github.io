@@ -103,6 +103,26 @@ function refract(d: Vec2, n: Vec2, eta: number): Vec2 | null {
 
 const reflect = (d: Vec2, n: Vec2): Vec2 => sub(d, mul(n, 2 * dot(d, n)));
 
+/** Sample a parallel incident ray inside each illuminated apex face. */
+export function faceReflections(poly: Vec2[], halfWidth: number) {
+  const apex = poly[0];
+  const incoming: Vec2 = [1, 0];
+  return [1, 2].flatMap((face) => {
+    const y = poly[face][1];
+    const low = Math.max(-halfWidth, Math.min(apex[1], y));
+    const high = Math.min(halfWidth, Math.max(apex[1], y));
+    if (high - low < 1e-6) return [];
+    const offset = (low + high) / 2;
+    // The polygon is counterclockwise. Face 2 runs back toward the apex.
+    const edge = sub(poly[face], apex);
+    const normal = norm(mul([edge[1], -edge[0]], face === 1 ? 1 : -1));
+    if (dot(normal, incoming) >= 0) return [];
+    const point = add(apex, mul(edge, (offset - apex[1]) / edge[1]));
+    const dir = reflect(incoming, normal);
+    return [{ face, point, dir, angle: angleOf(dir) }];
+  });
+}
+
 export type TraceResult = {
   points: Vec2[];
   dir: Vec2;
