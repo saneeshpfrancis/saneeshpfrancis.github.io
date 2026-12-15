@@ -4,6 +4,7 @@ import { makeScaleTexture, makeTableTexture, makeVernierTexture } from './textur
 
 export const AXIS_Y = 4.0; // height of the optical axis
 export const TABLE_TOP = 2.4; // top surface of the prism table
+export const PRISM_HEIGHT = 2.8;
 export const SCALE_R = 10;
 
 const chrome = { color: '#d5dade', metalness: 1, roughness: 0.24 } as const;
@@ -189,7 +190,7 @@ export function PrismTable({
           <cylinderGeometry args={[5, 5, 0.55, 72]} />
           <meshStandardMaterial color="#6e7479" metalness={0.85} roughness={0.4} />
         </mesh>
-        <mesh position={[0, TABLE_TOP - 0.27, 0]} receiveShadow>
+        <mesh position={[0, TABLE_TOP - 0.25, 0]} receiveShadow>
           <cylinderGeometry args={[5, 5, 0.5, 72]} />
           <meshStandardMaterial
             map={tex}
@@ -198,15 +199,23 @@ export function PrismTable({
             emissive={highlight ? '#2b6f66' : '#000000'}
           />
         </mesh>
-        {/* prism holder post (as in the photograph) */}
-        <group position={[0, 0, -4.2]}>
-          <mesh position={[0, TABLE_TOP + 1.6, 0]}>
-            <cylinderGeometry args={[0.22, 0.22, 3.2, 14]} />
+        {/* The pressure pad sits inside the rear edge for every apex angle. */}
+        <group position={[0, TABLE_TOP, -4.2]}>
+          <mesh position={[0, (PRISM_HEIGHT + 0.4) / 2, 0]}>
+            <cylinderGeometry args={[0.22, 0.22, PRISM_HEIGHT + 0.4, 24]} />
             <meshStandardMaterial {...darkChrome} />
           </mesh>
-          <mesh position={[0, TABLE_TOP + 3.1, 0.9]}>
-            <boxGeometry args={[0.35, 0.35, 1.9]} />
+          <mesh position={[0, PRISM_HEIGHT + 0.4, 1.6]}>
+            <boxGeometry args={[0.48, 0.32, 3.6]} />
             <meshStandardMaterial {...darkChrome} />
+          </mesh>
+          <mesh position={[0, PRISM_HEIGHT + 0.12, 3.2]}>
+            <cylinderGeometry args={[0.22, 0.32, 0.24, 24]} />
+            <meshStandardMaterial {...blackMat} />
+          </mesh>
+          <mesh position={[0, PRISM_HEIGHT + 0.66, 3.2]}>
+            <cylinderGeometry args={[0.26, 0.26, 0.2, 24]} />
+            <meshStandardMaterial {...chrome} />
           </mesh>
         </group>
       </group>

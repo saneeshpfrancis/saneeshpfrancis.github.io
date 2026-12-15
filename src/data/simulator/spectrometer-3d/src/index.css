@@ -49,3 +49,67 @@ body,
 .panel-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Keep both desktop columns on larger screens and mouse-driven desktops. */
+@media (width < 64rem), (pointer: coarse) and (width <= 86rem) {
+  .lab {
+    display: grid;
+    height: 100dvh;
+    grid-template:
+      "title" auto
+      "scene" min(43dvh, 94vw)
+      "angles" auto
+      "switch" auto
+      "panel" minmax(0, 1fr) / 100%;
+  }
+
+  .lab-title {
+    grid-area: title;
+    position: static;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .lab-title p { display: none; }
+
+  .apparatus {
+    grid-area: scene;
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .live-angles {
+    grid-area: angles;
+    display: flex;
+    justify-content: center;
+  }
+
+  .panel-switch {
+    grid-area: switch;
+    display: flex;
+  }
+
+  .panel-scroll {
+    grid-area: panel;
+    position: static;
+    width: 100%;
+    max-width: none;
+    padding: 12px max(12px, (100% - 32rem) / 2);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    border: none;
+  }
+
+  .panel-scroll[data-active="false"] { display: none; }
+  .panel-scroll > * { flex-shrink: 0; }
+  .panel-scroll button { min-height: 36px; }
+
+  @media (orientation: landscape) and (min-width: 36rem) {
+    .lab {
+      grid-template:
+        "title  switch" auto
+        "scene  panel" minmax(0, 1fr)
+        "angles panel" auto / minmax(0, 1fr) clamp(280px, 40vw, 360px);
+    }
+  }
+}

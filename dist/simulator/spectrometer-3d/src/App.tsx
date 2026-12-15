@@ -44,6 +44,7 @@ export default function App() {
   const [rec, setRec] = useState<Recorded>({ direct: null, minDev: null });
   const [showHints, setShowHints] = useState(true);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [panel, setPanel] = useState<'Controls' | 'Readings'>('Controls');
 
   const rotateVernier = (value: number, relative = false) => {
     setState((s) => {
@@ -95,14 +96,14 @@ export default function App() {
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#16181d]">
+    <div className="lab relative h-screen w-screen overflow-hidden bg-[#16181d]">
       {/* ---------------- 3D viewport ---------------- */}
-      <div className="absolute inset-0">
+      <div className="apparatus absolute inset-0">
         <SpectrometerCanvas state={state} set={set} sim={sim} />
       </div>
 
       {/* ---------------- title ---------------- */}
-      <div className="pointer-events-none absolute left-4 top-3 z-10">
+      <div className="lab-title pointer-events-none absolute left-4 top-3 z-10">
         <h1 className="text-[15px] font-bold tracking-wide text-white drop-shadow">
           Prism Spectrometer · <span className="text-cyan-300">3D Virtual Lab</span>
         </h1>
@@ -111,8 +112,22 @@ export default function App() {
         </p>
       </div>
 
+      <div className="panel-switch hidden gap-1 bg-slate-950 p-1">
+        {(['Controls', 'Readings'] as const).map((name) => (
+          <button
+            key={name}
+            aria-pressed={panel === name}
+            aria-controls={name}
+            onClick={() => setPanel(name)}
+            className="h-11 flex-1 rounded-lg text-sm font-semibold text-slate-300 aria-pressed:bg-cyan-400/20 aria-pressed:text-cyan-200"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
       {/* ---------------- left instrument column ---------------- */}
-      <div className="panel-scroll absolute bottom-3 left-4 top-16 z-10 hidden w-[300px] flex-col gap-3 overflow-y-auto pr-1 lg:flex">
+      <div id="Readings" data-active={panel === 'Readings'} className="panel-scroll absolute bottom-3 left-4 top-16 z-10 flex w-[300px] flex-col gap-3 overflow-y-auto pr-1">
         <Readings
           sim={sim}
           state={state}
@@ -128,7 +143,7 @@ export default function App() {
       </div>
 
       {/* compact readout for narrow screens */}
-      <div className="absolute bottom-3 left-4 z-10 flex gap-2 rounded-xl border border-white/10 bg-slate-900/85 px-3 py-2 font-mono text-[11px] text-cyan-200 backdrop-blur lg:hidden">
+      <div className="live-angles hidden gap-2 bg-slate-900/85 px-3 py-2 font-mono text-[11px] text-cyan-200">
         <span>T {wrap360(state.telescope).toFixed(2)}°</span>
         <span className="text-slate-500">|</span>
         <span>P {state.table.toFixed(2)}°</span>
@@ -139,7 +154,7 @@ export default function App() {
       </div>
 
       {/* ---------------- control panel ---------------- */}
-      <div className="panel-scroll absolute right-0 top-0 z-10 h-full w-[86vw] max-w-[344px] space-y-3 overflow-y-auto border-l border-white/10 bg-slate-950/80 p-3 backdrop-blur-md">
+      <div id="Controls" data-active={panel === 'Controls'} className="panel-scroll absolute right-0 top-0 z-10 h-full w-[86vw] max-w-[344px] space-y-3 overflow-y-auto border-l border-white/10 bg-slate-950/80 p-3 backdrop-blur-md">
         <div className="flex items-center justify-between">
           <h2 className="text-[13px] font-bold tracking-wide text-white">Controls</h2>
           <button

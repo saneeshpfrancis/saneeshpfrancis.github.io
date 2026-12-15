@@ -30,7 +30,7 @@ export type SimState = {
   showBeamCone: boolean;
 };
 
-export const PRISM_SIDE = 7;
+export const PRISM_SIDE = 5.4;
 export const BEAM_START = 21;
 export const BEAM_HALF = 0.8;
 export const FOV = 4.2; // telescope field of view (deg)
