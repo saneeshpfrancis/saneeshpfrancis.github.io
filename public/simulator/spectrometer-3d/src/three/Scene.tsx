@@ -7,6 +7,7 @@ import {
   Bench,
   Collimator,
   PrismTable,
+  PRISM_HEIGHT,
   TABLE_TOP,
   Telescope,
   VernierArm,
@@ -41,7 +42,7 @@ function Prism({
     shape.lineTo(p[1][0], -p[1][1]);
     shape.lineTo(p[2][0], -p[2][1]);
     shape.closePath();
-    const g = new THREE.ExtrudeGeometry(shape, { depth: 3.6, bevelEnabled: false });
+    const g = new THREE.ExtrudeGeometry(shape, { depth: PRISM_HEIGHT, bevelEnabled: false });
     g.rotateX(-Math.PI / 2);
     return g;
   }, [apex]);
@@ -49,7 +50,7 @@ function Prism({
   return (
     <group
       rotation={[0, -angle * (Math.PI / 180), 0]}
-      position={[0, TABLE_TOP + 0.05, 0]}
+      position={[0, TABLE_TOP, 0]}
       onPointerDown={onGrab}
       onPointerOver={() => (document.body.style.cursor = 'grab')}
       onPointerOut={() => (document.body.style.cursor = 'auto')}

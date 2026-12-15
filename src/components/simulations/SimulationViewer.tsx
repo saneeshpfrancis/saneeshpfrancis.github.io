@@ -136,8 +136,9 @@ export function SimulationViewer({ simulation, onBack }: SimulationViewerProps) 
       {/* Simulator Workspace Container */}
       <div
         ref={containerRef}
-        className="relative overflow-hidden rounded-2xl border border-border/80 bg-[#090d16] shadow-2xl transition-all"
-        style={{ minHeight: "720px", height: "82vh" }}
+        className={`relative h-[82vh] min-h-[720px] overflow-hidden rounded-2xl border border-border/80 bg-[#090d16] shadow-2xl transition-all ${
+          simulation.folder === "spectrometer-3d" ? "max-lg:min-h-[min(720px,100dvh)]" : ""
+        }`}
       >
         <iframe
           key={iframeKey}

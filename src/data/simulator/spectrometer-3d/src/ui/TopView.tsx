@@ -72,6 +72,16 @@ export default function TopView({ sim, state }: { sim: SimResult; state: SimStat
             )),
           )}
 
+        <defs>
+          <marker id="reflection-arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto">
+            <path d="M0 0 L4 2 L0 4 Z" fill="#ff6464" />
+          </marker>
+        </defs>
+        {state.showRays && sim.reflections.map(({ face, path }) => (
+          <polyline key={face} points={path.map((p) => p.join(',')).join(' ')}
+            fill="none" stroke="#ff6464" strokeWidth={0.34} markerEnd="url(#reflection-arrow)" />
+        ))}
+
         {/* prism */}
         {sim.poly && (
           <polygon
@@ -92,6 +102,9 @@ export default function TopView({ sim, state }: { sim: SimResult; state: SimStat
           </text>
         )}
       </svg>
+      {sim.separation !== null && (
+        <p className="text-center text-xs text-red-300">Reflected rays · 2A = {sim.separation.toFixed(2)}°</p>
+      )}
     </div>
   );
 }
