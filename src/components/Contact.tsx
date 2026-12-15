@@ -1,5 +1,6 @@
+import { Turnstile } from "@marsidev/react-turnstile";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Mail, MapPin, MessageSquare, Send } from "lucide-react";
+import { Mail, MapPin, MessageSquare, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { profile, socials } from "@/data/portfolio";
 import { Reveal } from "./ui/Reveal";
@@ -8,20 +9,66 @@ import { SectionHeading } from "./ui/SectionHeading";
 const inputClass =
   "w-full rounded-xl border border-border bg-background/70 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition-all focus:border-primary/60 focus:ring-4 focus:ring-primary/15";
 
+const projectUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, "");
+const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+const databaseEnabled = Boolean(projectUrl && apiKey);
+
 export function Contact() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [challenge, setChallenge] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
-  const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setSent(false);
+    setError("");
     setForm((f) => ({ ...f, [key]: e.target.value }));
+  };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!captchaToken || sending) return;
+    setSent(false);
+    setError("");
+    if (projectUrl && apiKey) {
+      const enquiry = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      };
+      if (Object.values(enquiry).some(value => !value)) {
+        setError("Please complete all four fields.");
+        return;
+      }
+      setSending(true);
+      try {
+        const response = await fetch(`${projectUrl}/rest/v1/contact_queries`, {
+          method: "POST",
+          headers: {
+            apikey: apiKey,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify(enquiry),
+        });
+        if (response.status !== 201) throw new Error("Insert not confirmed");
+        setSent(true);
+        setForm({ name: "", email: "", subject: "", message: "" });
+      } catch {
+        setError("I couldn’t confirm receipt. Please try again or contact me by email.");
+      } finally {
+        setSending(false);
+        setCaptchaToken(null);
+        setChallenge(value => value + 1);
+      }
+      return;
+    }
     const subject = encodeURIComponent(form.subject || `Portfolio enquiry from ${form.name}`);
     const body = encodeURIComponent(`Hi Saneesh,\n\n${form.message}\n\n— ${form.name}\n${form.email}`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setSent(true);
-    window.setTimeout(() => setSent(false), 6000);
   };
 
   return (
@@ -94,6 +141,8 @@ export function Contact() {
                   </label>
                   <input
                     id="name"
+                    maxLength={150}
+                    readOnly={sending}
                     required
                     value={form.name}
                     onChange={update("name")}
@@ -107,6 +156,8 @@ export function Contact() {
                   </label>
                   <input
                     id="email"
+                    maxLength={254}
+                    readOnly={sending}
                     type="email"
                     required
                     value={form.email}
@@ -121,6 +172,9 @@ export function Contact() {
                   </label>
                   <input
                     id="subject"
+                    maxLength={255}
+                    required={databaseEnabled}
+                    readOnly={sending}
                     value={form.subject}
                     onChange={update("subject")}
                     placeholder="Workshop request, collaboration, ..."
@@ -133,6 +187,8 @@ export function Contact() {
                   </label>
                   <textarea
                     id="message"
+                    maxLength={5000}
+                    readOnly={sending}
                     required
                     rows={5}
                     value={form.message}
@@ -143,29 +199,43 @@ export function Contact() {
                 </div>
               </div>
 
+              <Turnstile
+                key={challenge}
+                className="relative mt-5"
+                siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+                onSuccess={(token) => setCaptchaToken(token)}
+                onExpire={() => setCaptchaToken(null)}
+                onError={() => setCaptchaToken(null)}
+                options={{ theme: "dark", size: "flexible" }}
+              />
+
               <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-xs text-muted-foreground">
-                  Submitting opens your email client with the message pre-filled.
+                  {databaseEnabled
+                    ? "Your message will be sent directly to me. I’ll get back to you as soon as possible."
+                    : "Submitting opens your email client with the message pre-filled."}
                 </p>
                 <button
                   type="submit"
-                  className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30"
+                  disabled={!captchaToken || sending}
+                  className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-xl enabled:hover:shadow-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Send message
+                  {sending ? "Sending…" : "Send message"}
                   <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
                 </button>
               </div>
 
+              {error && <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
               <AnimatePresence>
                 {sent && (
                   <motion.div
+                    role="status"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 8 }}
                     className="relative mt-5 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-500"
                   >
-                    <CheckCircle2 className="h-4 w-4" />
-                    Your email client should open now — thank you for reaching out!
+                    ✅ Thank you for reaching out! Your message has been received successfully.
                   </motion.div>
                 )}
               </AnimatePresence>

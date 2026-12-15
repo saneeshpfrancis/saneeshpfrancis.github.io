@@ -269,6 +269,23 @@ export default function App() {
           />
           <FineRow label="Fine adjustment (tangent screw)" onNudge={nudge('table')} />
           <Btn onClick={snapMinDev}>⤓ Set table to minimum-deviation position</Btn>
+          <Btn tone="primary" onClick={() => setState((s) => ({
+            ...s, table: 90, prismOn: true, lampOn: true, showRays: true, collFocus: 1,
+          }))}>
+            Align apex for both reflections
+          </Btn>
+          {sim.separation !== null && (
+            <p className="text-center text-xs text-red-300">
+              Ray separation 2A = {sim.separation.toFixed(2)}°
+            </p>
+          )}
+          {sim.reflections.map(({ face, angle }) => (
+            Math.abs(angle) <= TELESCOPE_LIMIT && (
+              <Btn key={face} onClick={() => set('telescope', angle)}>
+                Aim at reflection {face} · {wrap360(angle).toFixed(2)}°
+              </Btn>
+            )
+          ))}
         </Section>
 
         <Section title="Prism" icon="💎">
