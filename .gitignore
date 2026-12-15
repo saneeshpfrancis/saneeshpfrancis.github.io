@@ -1,1 +1,33 @@
 node_modules
+
+# Local configuration and secret overrides, including nested projects
+.env
+.env.*
+.envrc
+*.env
+!.env.example
+!.env.sample
+!.env.template
+.dev.vars
+.dev.vars.*
+.npmrc
+.netrc
+.pgpass
+
+# Local credentials, private keys and certificates
+.secrets/
+secrets/
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated output and logs
+dist/
+*.log
+
+# Supabase CLI state
+supabase/.temp/
+supabase/.branches/
