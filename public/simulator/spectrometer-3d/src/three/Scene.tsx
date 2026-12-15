@@ -86,6 +86,10 @@ function Rays({ sim, lampOn }: { sim: SimResult; lampOn: boolean }) {
   if (!lampOn) return null;
   return (
     <group>
+      {sim.reflections.map(({ face, path }) => (
+        <Line key={face} points={path.map(([x, z]) => new THREE.Vector3(x, AXIS_Y, z))}
+          color="#ff5454" lineWidth={2.2} toneMapped={false} />
+      ))}
       {sim.groups.map((g, gi) => {
         const [r, gr, b] = wavelengthToRGB(g.nm);
         const col = new THREE.Color(r, gr, b);

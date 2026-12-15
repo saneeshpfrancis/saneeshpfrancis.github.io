@@ -13,6 +13,7 @@ export default function Eyepiece({
   const lines = state.lampOn ? eyepieceLines(sim, state.telescope) : [];
   const blur = (1 - state.collFocus) * 13 + (1 - state.teleFocus) * 9;
   const centred = lines.filter((l) => Math.abs(l.x) < 0.04);
+  const reflection = centred.find((l) => 'face' in l);
 
   return (
     <div className="select-none">
@@ -33,10 +34,10 @@ export default function Eyepiece({
                 left: `${50 + l.x * 50}%`,
                 width: w,
                 height: '58%',
-                background: rgbCss(l.nm, 1.25),
+                background: 'face' in l ? (state.source === 'sodium' ? '#ffcc55' : '#fff') : rgbCss(l.nm, 1.25),
                 filter: `blur(${blur}px)`,
-                opacity: 0.35 + 0.65 * l.intensity,
-                boxShadow: `0 0 ${8 + blur * 2}px ${rgbCss(l.nm, 1)}`,
+                opacity: 'face' in l ? 0.85 : 0.35 + 0.65 * l.intensity,
+                boxShadow: `0 0 ${8 + blur * 2}px ${'face' in l ? '#fff' : rgbCss(l.nm, 1)}`,
               }}
             />
           );
@@ -57,7 +58,8 @@ export default function Eyepiece({
         </div>
         {centred.length > 0 ? (
           <div className="text-[11px] font-semibold text-emerald-300">
-            ✓ line {centred.map((c) => c.nm.toFixed(1)).join(', ')} nm on cross-wire
+            {reflection ? `Reflection ${reflection.face} on cross-wire`
+              : `✓ line ${centred.flatMap((c) => 'nm' in c ? [c.nm.toFixed(1)] : []).join(', ')} nm on cross-wire`}
           </div>
         ) : lines.length ? (
           <div className="text-[11px] text-amber-300/90">
